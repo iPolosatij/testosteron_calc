@@ -18,9 +18,10 @@ fun TestosteroneCalculatorScreen(
     modifier: Modifier = Modifier
 ) {
     var totalTestosterone by remember { mutableStateOf("") }
+    var testosteroneUnit by remember { mutableStateOf(TestosteroneCalculator.TestosteroneUnit.NG_DL) }
     var shbg by remember { mutableStateOf("") }
     var albumin by remember { mutableStateOf("4.3") }
-    var useCustomAlbumin by remember { mutableStateOf(false) }
+    var albuminUnit by remember { mutableStateOf(TestosteroneCalculator.AlbuminUnit.G_DL) }
     var calculationResult by remember { mutableStateOf<TestosteroneCalculator.CalculationResult?>(null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -35,26 +36,57 @@ fun TestosteroneCalculatorScreen(
     ) {
         // Заголовок
         Text(
-            text = "Калькулятор свободного тестостерона",
+            text = "Калькулятор свободного и биодоступного тестостерона",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.primary
         )
 
-        // Поле ввода общего тестостерона
-        OutlinedTextField(
-            value = totalTestosterone,
-            onValueChange = {
-                totalTestosterone = it
-                errorMessage = null
-            },
-            label = { Text("Общий тестостерон (нмоль/л)") },
-            modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            singleLine = true,
-            placeholder = { Text("Например: 15.5") }
+        Text(
+            text = "Эти расчетные параметры более точно отражают уровень биологически активного тестостерона, чем простое измерение общего тестостерона в сыворотке.",
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.fillMaxWidth()
         )
+
+        // Поле ввода альбумина
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedTextField(
+                value = albumin,
+                onValueChange = {
+                    albumin = it
+                    errorMessage = null
+                },
+                label = { Text("Альбумин") },
+                modifier = Modifier.fillMaxWidth(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                singleLine = true
+            )
+
+            // Переключатель единиц альбумина
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = albuminUnit == TestosteroneCalculator.AlbuminUnit.G_DL,
+                        onClick = { albuminUnit = TestosteroneCalculator.AlbuminUnit.G_DL }
+                    )
+                    Text("г/дл", modifier = Modifier.padding(start = 4.dp))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = albuminUnit == TestosteroneCalculator.AlbuminUnit.G_L,
+                        onClick = { albuminUnit = TestosteroneCalculator.AlbuminUnit.G_L }
+                    )
+                    Text("г/л", modifier = Modifier.padding(start = 4.dp))
+                }
+            }
+        }
 
         // Поле ввода ГСПГ
         OutlinedTextField(
@@ -67,42 +99,76 @@ fun TestosteroneCalculatorScreen(
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             singleLine = true,
-            placeholder = { Text("Например: 30.0") }
+            placeholder = { Text("Введите значение ГСПГ") }
         )
 
-        // Переключатель для альбумина
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth()
+        // Поле ввода тестостерона с переключателем единиц
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "Стандартный альбумин (4.3 г/дл)",
-                modifier = Modifier.weight(1f)
-            )
-            Switch(
-                checked = useCustomAlbumin,
-                onCheckedChange = { useCustomAlbumin = it }
-            )
-            Text(
-                text = "Указать свой",
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        // Поле ввода альбумина (только если выбрано)
-        if (useCustomAlbumin) {
             OutlinedTextField(
-                value = albumin,
+                value = totalTestosterone,
                 onValueChange = {
-                    albumin = it
+                    totalTestosterone = it
                     errorMessage = null
                 },
-                label = { Text("Альбумин (г/дл)") },
+                label = { Text("Тестостерон") },
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                singleLine = true,
-                placeholder = { Text("Например: 4.3") }
+                singleLine = true
             )
+
+            // Переключатель единиц тестостерона
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = testosteroneUnit == TestosteroneCalculator.TestosteroneUnit.NG_DL,
+                            onClick = { testosteroneUnit = TestosteroneCalculator.TestosteroneUnit.NG_DL }
+                        )
+                        Text("нг/дл", modifier = Modifier.padding(start = 4.dp))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = testosteroneUnit == TestosteroneCalculator.TestosteroneUnit.NG_ML,
+                            onClick = { testosteroneUnit = TestosteroneCalculator.TestosteroneUnit.NG_ML }
+                        )
+                        Text("нг/мл", modifier = Modifier.padding(start = 4.dp))
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = testosteroneUnit == TestosteroneCalculator.TestosteroneUnit.NMOL_L,
+                            onClick = { testosteroneUnit = TestosteroneCalculator.TestosteroneUnit.NMOL_L }
+                        )
+                        Text("нмоль/л", modifier = Modifier.padding(start = 4.dp))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = testosteroneUnit == TestosteroneCalculator.TestosteroneUnit.NMOL_DL,
+                            onClick = { testosteroneUnit = TestosteroneCalculator.TestosteroneUnit.NMOL_DL }
+                        )
+                        Text("нмоль/дл", modifier = Modifier.padding(start = 4.dp))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        RadioButton(
+                            selected = testosteroneUnit == TestosteroneCalculator.TestosteroneUnit.NMOL_ML,
+                            onClick = { testosteroneUnit = TestosteroneCalculator.TestosteroneUnit.NMOL_ML }
+                        )
+                        Text("нмоль/мл", modifier = Modifier.padding(start = 4.dp))
+                    }
+                }
+            }
         }
 
         // Кнопка расчета
@@ -117,8 +183,10 @@ fun TestosteroneCalculatorScreen(
                         try {
                             calculationResult = calculator.calculateFreeTestosterone(
                                 totalTestosterone.toDouble(),
+                                testosteroneUnit,
                                 shbg.toDouble(),
-                                albumin.toDouble()
+                                albumin.toDouble(),
+                                albuminUnit
                             )
                             errorMessage = null
                         } catch (e: Exception) {
@@ -130,7 +198,7 @@ fun TestosteroneCalculatorScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            enabled = totalTestosterone.isNotBlank() && shbg.isNotBlank()
+            enabled = totalTestosterone.isNotBlank() && shbg.isNotBlank() && albumin.isNotBlank()
         ) {
             Text(
                 text = "Рассчитать",
@@ -154,134 +222,137 @@ fun TestosteroneCalculatorScreen(
 
         // Результаты расчета
         calculationResult?.let { result ->
-            ResultsCard(result)
+            ResultsCard(result, testosteroneUnit)
         }
 
-        // Референсные значения
-        ReferenceValuesCard()
+        // Предупреждение
+        DisclaimerCard()
     }
 }
 
 @Composable
-private fun ResultsCard(result: TestosteroneCalculator.CalculationResult) {
+private fun ResultsCard(
+    result: TestosteroneCalculator.CalculationResult,
+    inputUnit: TestosteroneCalculator.TestosteroneUnit
+) {
+    val calculator = remember { TestosteroneCalculator() }
+    val unitLabel = when (inputUnit) {
+        TestosteroneCalculator.TestosteroneUnit.NG_DL -> "нг/дл"
+        TestosteroneCalculator.TestosteroneUnit.NG_ML -> "нг/мл"
+        TestosteroneCalculator.TestosteroneUnit.NMOL_DL -> "нмоль/дл"
+        TestosteroneCalculator.TestosteroneUnit.NMOL_ML -> "нмоль/мл"
+        TestosteroneCalculator.TestosteroneUnit.NMOL_L -> "нмоль/л"
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Результаты расчета:",
+                text = "Результаты:",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
 
-            ResultItem(
-                title = "Свободный тестостерон",
-                value = String.format("%.2f", result.freeTestosterone),
-                unit = "пмоль/л",
-                description = "Биологически активная фракция"
-            )
+            // Свободный тестостерон
+            Column {
+                Text(
+                    text = "Свободный тестостерон",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = calculator.formatNumber(result.freeTestosterone),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = unitLabel,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = "= ${calculator.formatNumber(result.freeTestosteronePercent)} %",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                )
+            }
 
-            ResultItem(
-                title = "Индекс свободных андрогенов (FAI)",
-                value = String.format("%.1f", result.freeAndrogenIndex),
-                unit = "%",
-                description = "(Общий Т / ГСПГ) × 100"
-            )
-
-            ResultItem(
-                title = "Биодоступный тестостерон",
-                value = String.format("%.2f", result.bioavailableTestosterone),
-                unit = "нмоль/л",
-                description = "Свободный + слабосвязанный с альбумином"
-            )
+            // Биодоступный тестостерон
+            Column {
+                Text(
+                    text = "Биодоступный тестостерон",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Row(
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = calculator.formatNumber(result.bioavailableTestosterone),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = unitLabel,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(
+                    text = "= ${calculator.formatNumber(result.bioavailableTestosteronePercent)} %",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ResultItem(
-    title: String,
-    value: String,
-    unit: String,
-    description: String
-) {
-    Column {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Row(
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = unit,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Text(
-            text = description,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-        )
-    }
-}
-
-@Composable
-private fun ReferenceValuesCard() {
+private fun DisclaimerCard() {
     Card(
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Ориентировочные референсные значения:",
+                text = "Предупреждение",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
 
-            ReferenceItem("Свободный тестостерон (мужчины)", "175-500 пмоль/л")
-            ReferenceItem("Свободный тестостерон (женщины)", "5-30 пмоль/л")
-            ReferenceItem("Индекс свободных андрогенов", "30-50%")
+            Text(
+                text = "Результаты этого калькулятора НЕ должны быть единственным основанием для принятия решений без предварительной консультации со специалистами.",
+                style = MaterialTheme.typography.bodySmall
+            )
 
             Text(
-                text = "⚠️ Референсные значения могут отличаться в зависимости от лаборатории и метода анализа. Консультируйтесь с врачом!",
+                text = "ВНИМАНИЕ! Расчет свободного и биодоступного тестостерона надежен в большинстве клинических ситуаций, но не должен использоваться в случаях возможного массивного вмешательства стероидов, связывающихся с ГСПГ.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                color = MaterialTheme.colorScheme.error
+            )
+
+            Text(
+                text = "Этот калькулятор был разработан в отделении гормонологии Университетской больницы Гента, Бельгия.",
+                style = MaterialTheme.typography.bodySmall,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
             )
         }
-    }
-}
-
-@Composable
-private fun ReferenceItem(parameter: String, range: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(
-            text = parameter,
-            style = MaterialTheme.typography.bodyMedium
-        )
-        Text(
-            text = range,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.primary
-        )
     }
 }
